@@ -48,7 +48,7 @@ jobs:
             $compiler = (Get-Command ISCC.exe -ErrorAction SilentlyContinue).Source
           }
           if (-not $compiler -or -not (Test-Path -LiteralPath $compiler)) { throw 'ISCC.exe not found' }
-          $version = '0.1.0'
+          $version = '0.1.1'
           if ($env:GITHUB_REF -match '^refs/tags/v(\d+\.\d+\.\d+)$') { $version = $Matches[1] }
           & $compiler "/DMyAppVersion=$version" "installer\setup.iss"
           if ($LASTEXITCODE -ne 0) { throw 'Installer compilation failed' }
@@ -82,28 +82,34 @@ jobs:
             dist/Umay-Paint-Setup.exe
             Umay-Paint.exe
 
-      - name: Check first release
+      - name: Check whether this version has a release
         id: setup_release
         if: github.ref == 'refs/heads/main'
         shell: pwsh
         env:
-          GH_TOKEN: ${{ github.token }}
+          GH_TOKEN: [value hidden by Chat On Steroids]
         run: |
           $releases = gh release list --repo $env:GITHUB_REPOSITORY --json tagName --limit 100 | ConvertFrom-Json
           if ($LASTEXITCODE -ne 0) { throw 'Could not list GitHub Releases' }
-          if (@($releases.tagName) -contains 'v0.1.0') {
+          $manifest = Get-Content Cargo.toml -Raw
+          if ($manifest -notmatch '(?m)^version\s*=\s*"(\d+\.\d+\.\d+)"') {
+            throw 'Cannot determine Cargo package version'
+          }
+          $version = $Matches[1]
+          "version=$version" >> $env:GITHUB_OUTPUT
+          if (@($releases.tagName) -contains "v$version") {
             "create=false" >> $env:GITHUB_OUTPUT
           } else {
             "create=true" >> $env:GITHUB_OUTPUT
           }
 
-      - name: Publish initial Windows release
+      - name: Publish Windows release for new version
         if: github.ref == 'refs/heads/main' && steps.setup_release.outputs.create == 'true'
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v0.1.0
+          tag_name: v${{ steps.setup_release.outputs.version }}
           target_commitish: main
-          name: v0.1.0 - Umay Paint Windows
+          name: v${{ steps.setup_release.outputs.version }} - Umay Paint Windows
           body: |
             **Umay Paint** — Windows 10/11 için Türkçe çizim programı.
 

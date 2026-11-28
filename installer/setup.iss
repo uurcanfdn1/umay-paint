@@ -1,11 +1,11 @@
 ; Umay Paint - Windows installation wizard, per-user installation.
 #define MyAppName "Umay Paint"
 #ifndef MyAppVersion
-  #define MyAppVersion "0.1.0"
+  #define MyAppVersion "0.1.1"
 #endif
 #define MyAppPublisher "Umay"
 #define MyAppExeName "Umay-Paint.exe"
-#define MyAppURL "https://github.com/uurcanfdn1/umay--izim"
+#define MyAppURL "https://github.com/uurcanfdn1/umay-paint"
 
 [Setup]
 AppId={{AE836F25-8B49-407F-A24B-5F2917C8C8A2}

@@ -2,6 +2,10 @@
 
 Windows 10 ve 11 için Rust ile geliştirilen, Türkçe arayüzlü çizim uygulaması.
 
+Uygulamanın pencere, çalıştırılabilir dosya ve kurulum ikonu aynı
+`assets/umay-paint.png` çizimine dayanır. Windows çok çözünürlüklü ICO dosyasını
+`python assets/generate-icon.py` komutuyla yeniden oluşturabilirsiniz.
+
 ## Özellikler
 
 - Kalem, fırça, silgi, kova, damlalık ve geometrik şekiller
@@ -12,7 +16,7 @@ Windows 10 ve 11 için Rust ile geliştirilen, Türkçe arayüzlü çizim uygula
 
 ## İndirme ve kurulum
 
-[Releases](https://github.com/uurcanfdn1/umay--izim/releases) sayfasından **Umay-Paint-Setup.exe** dosyasını indirip kurulum sihirbazını kullanabilirsiniz. İsterseniz **Umay-Paint.exe** dosyasını kurmadan çalıştırabilirsiniz.
+[Releases](https://github.com/uurcanfdn1/umay-paint/releases) sayfasından **Umay-Paint-Setup.exe** dosyasını indirip kurulum sihirbazını kullanabilirsiniz. İsterseniz **Umay-Paint.exe** dosyasını kurmadan çalıştırabilirsiniz.
 
 Kurulum, klasör seçimi, Başlat menüsü kısayolu, isteğe bağlı masaüstü kısayolu ve Windows kaldırma desteği sunar.
 
