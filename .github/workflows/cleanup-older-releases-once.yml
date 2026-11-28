@@ -1,0 +1,37 @@
+name: Remove obsolete GitHub releases once
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/cleanup-older-releases-once.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Keep the current installer release and remove v0.1.0
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const { owner, repo } = context.repo;
+            const current = await github.rest.repos.getReleaseByTag({
+              owner, repo, tag: 'v0.1.1'
+            });
+            if (current.data.draft || current.data.prerelease ||
+                !current.data.assets.some(asset => asset.name.endsWith('Setup.exe'))) {
+              throw new Error('The current v0.1.1 Windows Setup release is not ready.');
+            }
+            const old = await github.rest.repos.getRelease({
+              owner, repo, release_id: 461795170
+            });
+            if (old.data.tag_name !== 'v0.1.0') {
+              throw new Error('The obsolete release ID no longer matches v0.1.0.');
+            }
+            await github.rest.repos.deleteRelease({
+              owner, repo, release_id: old.data.id
+            });
+            core.info('Deleted only old GitHub Release v0.1.0; kept v0.1.1 and all Git tags.');
