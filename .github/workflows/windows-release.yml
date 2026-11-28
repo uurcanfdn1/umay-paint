@@ -87,7 +87,7 @@ jobs:
         if: github.ref == 'refs/heads/main'
         shell: pwsh
         env:
-          GH_TOKEN: [value hidden by Chat On Steroids]
+          GH_TOKEN: ${{ github.token }}
         run: |
           $releases = gh release list --repo $env:GITHUB_REPOSITORY --json tagName --limit 100 | ConvertFrom-Json
           if ($LASTEXITCODE -ne 0) { throw 'Could not list GitHub Releases' }
