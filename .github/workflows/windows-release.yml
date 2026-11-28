@@ -82,7 +82,7 @@ jobs:
             dist/Umay-Paint-Setup.exe
             Umay-Paint.exe
 
-      - name: Check whether this version has a release
+      - name: Check first release
         id: setup_release
         if: github.ref == 'refs/heads/main'
         shell: pwsh
@@ -91,25 +91,19 @@ jobs:
         run: |
           $releases = gh release list --repo $env:GITHUB_REPOSITORY --json tagName --limit 100 | ConvertFrom-Json
           if ($LASTEXITCODE -ne 0) { throw 'Could not list GitHub Releases' }
-          $manifest = Get-Content Cargo.toml -Raw
-          if ($manifest -notmatch '(?m)^version\s*=\s*"(\d+\.\d+\.\d+)"') {
-            throw 'Cannot determine Cargo package version'
-          }
-          $version = $Matches[1]
-          "version=$version" >> $env:GITHUB_OUTPUT
-          if (@($releases.tagName) -contains "v$version") {
+          if (@($releases.tagName) -contains 'v0.1.1') {
             "create=false" >> $env:GITHUB_OUTPUT
           } else {
             "create=true" >> $env:GITHUB_OUTPUT
           }
 
-      - name: Publish Windows release for new version
+      - name: Publish new Windows release
         if: github.ref == 'refs/heads/main' && steps.setup_release.outputs.create == 'true'
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v${{ steps.setup_release.outputs.version }}
+          tag_name: v0.1.1
           target_commitish: main
-          name: v${{ steps.setup_release.outputs.version }} - Umay Paint Windows
+          name: v0.1.1 - Umay Paint Windows
           body: |
             **Umay Paint** — Windows 10/11 için Türkçe çizim programı.
 
