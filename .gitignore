@@ -1,0 +1,13 @@
+/target/
+/dist/
+/*.exe
+*.log
+*.tmp
+*.bak
+.env
+.env.*
+*.pfx
+*.pem
+*.key
+/.idea/
+/.vscode/

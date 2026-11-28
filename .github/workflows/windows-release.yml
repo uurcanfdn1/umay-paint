@@ -1,0 +1,123 @@
+name: Windows build and release
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-pc-windows-msvc
+
+      - name: Test source
+        run: cargo test --locked --target x86_64-pc-windows-msvc
+
+      - name: Build portable executable
+        run: cargo build --locked --release --target x86_64-pc-windows-msvc
+
+      - name: Prepare portable executable
+        shell: pwsh
+        run: |
+          Copy-Item -LiteralPath "target/x86_64-pc-windows-msvc/release/umay-paint.exe" -Destination "Umay-Paint.exe"
+          if (-not (Test-Path -LiteralPath 'Umay-Paint.exe')) { throw "Missing portable EXE" }
+
+      - name: Compile installation wizard
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $compiler = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path -LiteralPath $compiler)) {
+            choco install innosetup --yes --no-progress
+            if ($LASTEXITCODE -ne 0) { throw 'Inno Setup installation failed' }
+          }
+          if (-not (Test-Path -LiteralPath $compiler)) {
+            $compiler = (Get-Command ISCC.exe -ErrorAction SilentlyContinue).Source
+          }
+          if (-not $compiler -or -not (Test-Path -LiteralPath $compiler)) { throw 'ISCC.exe not found' }
+          $version = '0.1.0'
+          if ($env:GITHUB_REF -match '^refs/tags/v(\d+\.\d+\.\d+)$') { $version = $Matches[1] }
+          & $compiler "/DMyAppVersion=$version" "installer\setup.iss"
+          if ($LASTEXITCODE -ne 0) { throw 'Installer compilation failed' }
+          if (-not (Test-Path -LiteralPath 'dist\Umay-Paint-Setup.exe')) { throw 'Setup.exe not produced' }
+
+      - name: Test install, shortcuts and uninstall
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $setup = (Resolve-Path 'dist\Umay-Paint-Setup.exe').Path
+          $installDir = Join-Path $env:RUNNER_TEMP 'umay-paint-install-test'
+          $startLink = Join-Path $env:APPDATA 'Microsoft\Windows\Start Menu\Programs\Umay\Umay Paint.lnk'
+          $desktopLink = Join-Path ([Environment]::GetFolderPath('Desktop')) 'Umay Paint.lnk'
+          $args = @('/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART',"/DIR=$installDir",'/TASKS=desktopicon')
+          $p = Start-Process -FilePath $setup -ArgumentList $args -Wait -PassThru
+          if ($p.ExitCode -ne 0) { throw "Installer failed with code $($p.ExitCode)" }
+          if (-not (Test-Path (Join-Path $installDir 'Umay-Paint.exe'))) { throw 'Installed EXE missing' }
+          if (-not (Test-Path $startLink)) { throw 'Start Menu shortcut missing' }
+          if (-not (Test-Path $desktopLink)) { throw 'Desktop shortcut missing' }
+          $uninstall = Join-Path $installDir 'unins000.exe'
+          if (-not (Test-Path $uninstall)) { throw 'Uninstaller missing' }
+          $u = Start-Process -FilePath $uninstall -ArgumentList @('/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART') -Wait -PassThru
+          if ($u.ExitCode -ne 0) { throw "Uninstall failed with code $($u.ExitCode)" }
+          if (Test-Path (Join-Path $installDir 'Umay-Paint.exe')) { throw 'EXE remained after uninstall' }
+
+      - name: Upload Windows files
+        uses: actions/upload-artifact@v4
+        with:
+          name: Umay-Paint-Windows
+          path: |
+            dist/Umay-Paint-Setup.exe
+            Umay-Paint.exe
+
+      - name: Check first release
+        id: setup_release
+        if: github.ref == 'refs/heads/main'
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $releases = gh release list --repo $env:GITHUB_REPOSITORY --json tagName --limit 100 | ConvertFrom-Json
+          if ($LASTEXITCODE -ne 0) { throw 'Could not list GitHub Releases' }
+          if (@($releases.tagName) -contains 'v0.1.0') {
+            "create=false" >> $env:GITHUB_OUTPUT
+          } else {
+            "create=true" >> $env:GITHUB_OUTPUT
+          }
+
+      - name: Publish initial Windows release
+        if: github.ref == 'refs/heads/main' && steps.setup_release.outputs.create == 'true'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v0.1.0
+          target_commitish: main
+          name: v0.1.0 - Umay Paint Windows
+          body: |
+            **Umay Paint** — Windows 10/11 için Türkçe çizim programı.
+
+            Önerilen: **Umay-Paint-Setup.exe** — klasör seçimi, Başlat menüsü ve isteğe bağlı masaüstü kısayolu, kaldırma desteği.
+
+            Alternatif: **Umay-Paint.exe** — kurulum gerektirmeyen taşınabilir sürüm.
+          files: |
+            dist/Umay-Paint-Setup.exe
+            Umay-Paint.exe
+
+      - name: Publish future version tags
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/Umay-Paint-Setup.exe
+            Umay-Paint.exe
