@@ -1,4 +1,4 @@
-# Umay Paint
+# Paint
 
 Windows 10 ve 11 için Rust ile geliştirilen, Türkçe arayüzlü çizim uygulaması.
 
@@ -16,7 +16,7 @@ Uygulamanın pencere, çalıştırılabilir dosya ve kurulum ikonu aynı
 
 ## İndirme ve kurulum
 
-[Releases](https://github.com/uurcanfdn1/umay-paint/releases) sayfasından **Umay-Paint-Setup.exe** dosyasını indirip kurulum sihirbazını kullanabilirsiniz. İsterseniz **Umay-Paint.exe** dosyasını kurmadan çalıştırabilirsiniz.
+[Releases](https://github.com/uurcanfdn1/umay-paint/releases) sayfasından **Paint-Setup.exe** dosyasını indirip kurulum sihirbazını kullanabilirsiniz. İsterseniz **Paint.exe** dosyasını kurmadan çalıştırabilirsiniz.
 
 Kurulum, klasör seçimi, Başlat menüsü kısayolu, isteğe bağlı masaüstü kısayolu ve Windows kaldırma desteği sunar.
 

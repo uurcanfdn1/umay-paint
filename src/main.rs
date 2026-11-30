@@ -8,7 +8,7 @@ mod placement;
 
 fn main() -> eframe::Result {
     let icon_pixels = image::load_from_memory(include_bytes!("../assets/umay-paint.png"))
-        .expect("Embedded Umay Paint icon is valid")
+        .expect("Embedded Paint icon is valid")
         .to_rgba8();
     let icon = eframe::egui::IconData {
         width: icon_pixels.width(),
@@ -24,7 +24,7 @@ fn main() -> eframe::Result {
         ..Default::default()
     };
     eframe::run_native(
-        "Umay Paint",
+        "Paint",
         options,
         Box::new(|creation| Ok(Box::new(app::PaintApp::new(creation)))),
     )

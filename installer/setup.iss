@@ -1,10 +1,10 @@
-; Umay Paint - Windows installation wizard, per-user installation.
-#define MyAppName "Umay Paint"
+; Paint - Windows installation wizard, per-user installation.
+#define MyAppName "Paint"
 #ifndef MyAppVersion
-  #define MyAppVersion "0.1.1"
+  #define MyAppVersion "0.1.2"
 #endif
 #define MyAppPublisher "Umay"
-#define MyAppExeName "Umay-Paint.exe"
+#define MyAppExeName "Paint.exe"
 #define MyAppURL "https://github.com/uurcanfdn1/umay-paint"
 
 [Setup]
@@ -16,7 +16,7 @@ AppPublisherURL={#MyAppURL}
 AppSupportURL={#MyAppURL}
 AppUpdatesURL={#MyAppURL}
 DefaultDirName={localappdata}\Programs\Umay\Paint
-DefaultGroupName=Umay
+DefaultGroupName=Paint
 DisableDirPage=no
 DisableProgramGroupPage=yes
 PrivilegesRequired=lowest
@@ -25,7 +25,7 @@ WizardStyle=modern
 SetupIconFile=..\assets\umay-paint.ico
 UninstallDisplayIcon={app}\{#MyAppExeName}
 OutputDir=..\dist
-OutputBaseFilename=Umay-Paint-Setup
+OutputBaseFilename=Paint-Setup
 Compression=lzma
 SolidCompression=yes
 CloseApplications=yes
@@ -42,8 +42,13 @@ Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{
 [Files]
 Source: "..\{#MyAppExeName}"; DestDir: "{app}"; Flags: ignoreversion
 
+[InstallDelete]
+Type: files; Name: "{app}\Umay-Paint.exe"
+Type: files; Name: "{autoprograms}\Umay\Umay Paint.lnk"
+Type: files; Name: "{autodesktop}\Umay Paint.lnk"
+
 [Icons]
-Name: "{autoprograms}\Umay\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; WorkingDir: "{app}"
+Name: "{autoprograms}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; WorkingDir: "{app}"
 Name: "{autodesktop}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; WorkingDir: "{app}"; Tasks: desktopicon
 
 [Run]

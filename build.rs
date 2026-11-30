@@ -18,11 +18,13 @@ fn main() {
             }
         }
         resource
-            .set("ProductName", "Umay Paint")
-            .set("FileDescription", "Umay Paint - Çizim")
-            .set("OriginalFilename", "umay-paint.exe")
+            .set("ProductName", "Paint")
+            .set("FileDescription", "Paint")
+            .set("FileVersion", "0.1.2")
+            .set("ProductVersion", "0.1.2")
+            .set("OriginalFilename", "Paint.exe")
             .set_icon("assets/umay-paint.ico")
             .compile()
-            .expect("Umay Paint Windows icon resource compilation failed");
+            .expect("Paint Windows icon resource compilation failed");
     }
 }
