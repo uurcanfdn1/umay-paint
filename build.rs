@@ -20,8 +20,8 @@ fn main() {
         resource
             .set("ProductName", "Paint")
             .set("FileDescription", "Paint")
-            .set("FileVersion", "0.1.2")
-            .set("ProductVersion", "0.1.2")
+            .set("FileVersion", "0.1.3")
+            .set("ProductVersion", "0.1.3")
             .set("OriginalFilename", "Paint.exe")
             .set_icon("assets/umay-paint.ico")
             .compile()

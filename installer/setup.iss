@@ -1,7 +1,7 @@
 ; Paint - Windows installation wizard, per-user installation.
 #define MyAppName "Paint"
 #ifndef MyAppVersion
-  #define MyAppVersion "0.1.2"
+  #define MyAppVersion "0.1.3"
 #endif
 #define MyAppPublisher "Umay"
 #define MyAppExeName "Paint.exe"

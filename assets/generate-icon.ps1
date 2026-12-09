@@ -7,7 +7,7 @@ $pngPath = Join-Path $PSScriptRoot 'umay-paint.png'
 $icoPath = Join-Path $PSScriptRoot 'umay-paint.ico'
 $source = [System.Drawing.Image]::FromFile($pngPath)
 try {
-    $sizes = @(16, 24, 32, 48, 64, 256)
+    $sizes = @(16, 24, 32, 48, 64, 128, 256)
     $frames = @()
     foreach ($size in $sizes) {
         $bitmap = New-Object System.Drawing.Bitmap($size, $size)
